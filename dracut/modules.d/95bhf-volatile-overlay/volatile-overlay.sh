@@ -33,5 +33,22 @@ info "[bhf-volatile-overlay]: masking systemd-remount-fs.service"
 mkdir --parents /run/systemd/system
 ln --force --symbolic /dev/null /run/systemd/system/systemd-remount-fs.service
 
+# systemd-pcrlock-make-policy.service stores its policy in a TPM NV index
+# and keeps track of it in /var/lib/systemd/pcrlock.json. With the volatile
+# overlay that file is lost on every reboot, so a new NV index is allocated
+# on every boot until the TPM's NV storage is full. Skip all
+# systemd-pcrlock-*.service units via a prefix drop-in [1], so we don't
+# have to maintain a list of them.  Prefix drop-ins can't mask units, so we use
+# a condition that is always false instead.
+#
+# [1] https://www.freedesktop.org/software/systemd/man/latest/systemd.unit.html
+# [2] https://github.com/systemd/systemd/commit/476cfe626dac41bb9879116c701333caa2ccec24
+info "[bhf-volatile-overlay]: skipping systemd-pcrlock-*.service"
+mkdir --parents /run/systemd/system/systemd-pcrlock-.service.d
+cat > /run/systemd/system/systemd-pcrlock-.service.d/50-bhf-volatile.conf <<- EOF
+	[Unit]
+	ConditionPathExists=!/run
+EOF
+
 info "[bhf-volatile-overlay]: setting up volatile rootfs"
 /usr/lib/systemd/systemd-volatile-root overlay /sysroot
