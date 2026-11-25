@@ -43,7 +43,7 @@ prepare() {
 make_binary() {
 	make -j"$(nproc)" bindeb-pkg
 
-	# GitLab cannot pick up artifacts from outside of CI_PROJECT_DIR
+	# Collect the packages for build-meta-package.sh and push-pipelines
 	mv ../linux-*"${CI_PIPELINE_ID}"*.deb ./
 
 	./build-meta-package.sh linux-*.deb

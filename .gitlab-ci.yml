@@ -1,4 +1,4 @@
-image: ${REGISTRY_HOST}/beckhoff/bdpg:v13.3.1
+image: ${REGISTRY_HOST}/beckhoff/bdpg:v13.3.16
 
 variables:
   GIT_DEPTH: 10
@@ -29,14 +29,6 @@ docker-image-build:
   tags:
     - docker-v2
     - ${BHF_CI_ARCH}
-  artifacts:
-    expire_in: 1 week
-    when: always
-    paths:
-      - ./*.deb
-      - ./*.debian.tar.xz
-      - ./*.dsc
-      - ./*.orig.tar.gz
 
 build:
   extends: .build
@@ -98,7 +90,11 @@ publish:
   needs:
     - job: build
       optional: true
-    - build-src
+      artifacts: false
+    - job: build-src
+      artifacts: false
+  rules:
+    - if: $CI_COMMIT_REF_PROTECTED == "true"
+      when: manual
   script:
-    - bdpg push --skip-changelog-check ./linux-headers-*.deb ./linux-image-*.deb ./linux-*.dsc
-  when: manual
+    - deblivery push trixie "pipeline-repos:${CI_PROJECT_NAME}/${CI_PIPELINE_ID}"
