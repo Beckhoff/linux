@@ -5567,9 +5567,7 @@ CONFIG_HID_MULTITOUCH=m
 # CONFIG_HID_BPF is not set
 # end of HID-BPF support
 
-CONFIG_I2C_HID=y
-# CONFIG_I2C_HID_ACPI is not set
-# CONFIG_I2C_HID_OF is not set
+# CONFIG_I2C_HID is not set
 
 #
 # Intel ISH HID support
