@@ -58,6 +58,17 @@ build-src:
   script:
     - ./build-packages.sh source
 
+check-wireless-regdb:
+  stage: test
+  needs: []
+  tags:
+    - docker-v2
+    - amd64
+  script:
+    - apt-get update
+    - apt-get install --no-install-recommends --yes openssl shlib wireless-regdb xxd
+    - ./check-wireless-regdb.sh
+
 test:
   stage: test
   parallel:
